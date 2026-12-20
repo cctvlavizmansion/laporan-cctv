@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
   <title>Portal Monitoring & Laporan CCTV LaViz Mansion</title>
   <!-- Bootstrap CSS & Icons -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -19,6 +20,18 @@
   </style>
 </head>
 <body>
+
+  <!-- Layar Kunci Sandi View Umum -->
+  <div id="lockScreen" style="position:fixed;inset:0;background:linear-gradient(135deg,#0a58ca,#042a63);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;">
+    <div class="card shadow-lg border-0 p-4 text-center" style="max-width:360px;width:100%;border-radius:14px;">
+      <img src="05-Logo-la-Viz_Gold-removebg-preview.png" alt="LaViz Logo" style="max-height:55px;object-fit:contain;" class="mb-3 mx-auto">
+      <h5 class="fw-bold text-primary mb-1">Akses Terbatas</h5>
+      <p class="small text-muted mb-3">Masukkan sandi untuk membuka Portal Monitoring CCTV LaViz Mansion.</p>
+      <input type="password" id="inputSandi" class="form-control text-center mb-2" placeholder="Masukkan sandi..." onkeydown="if(event.key==='Enter') cekSandi()">
+      <div id="pesanError" class="text-danger small mb-2" style="display:none;">Sandi salah, silakan coba lagi.</div>
+      <button onclick="cekSandi()" class="btn btn-primary w-100 fw-bold">Buka Portal</button>
+    </div>
+  </div>
 
   <!-- Header Portal -->
   <div class="hero-header py-4 px-3 mb-4 text-center shadow-sm">
@@ -87,7 +100,7 @@
           <select id="filterTahun" class="form-select" onchange="loadSheetData()">
             <option value="2026" selected>2026</option>
             <option value="2027">2027</option>
-            <option value="2025">2025</option>
+            <option value="2028">2028</option>
           </select>
         </div>
         <div class="col-md-3">
@@ -177,13 +190,24 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
   <script>
+    const SANDI_UMUM = "LAVIZ2026"; // Ganti sesuai keinginan Boss
+
+    function cekSandi() {
+      const val = document.getElementById("inputSandi").value;
+      if (val === SANDI_UMUM) {
+        document.getElementById("lockScreen").style.display = "none";
+        loadSheetData(); // Data baru dimuat setelah sandi benar
+      } else {
+        document.getElementById("pesanError").style.display = "block";
+      }
+    }
+
     const GOOGLE_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyNOL-gEwlXR7yfwIXNbd-ooI4469U1wJEA5fnwb6VQnmCMnt6GH81unnirWtaWGCWV7g/exec";
 
     let masterData = [];
 
-    document.addEventListener("DOMContentLoaded", function() {
-      loadSheetData();
-    });
+    // loadSheetData() sengaja tidak dijalankan otomatis saat halaman dibuka
+    // agar data aman sebelum sandi dimasukkan.
 
     function loadSheetData() {
       document.getElementById("loadingStatus").style.display = "inline-block";
