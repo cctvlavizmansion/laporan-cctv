@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>Input Laporan CCTV - Petugas Jaga LaViz Mansion</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" />
@@ -22,6 +23,18 @@
 </head>
 <body>
 
+<!-- Layar Kunci Sandi Petugas -->
+<div id="lockScreen" style="position:fixed;inset:0;background:linear-gradient(135deg,#0a58ca,#042a63);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;">
+  <div class="card shadow-lg border-0 p-4 text-center" style="max-width:360px;width:100%;border-radius:14px;">
+    <img src="05-Logo-la-Viz_Gold-removebg-preview.png" alt="LaViz Logo" style="max-height:55px;object-fit:contain;" class="mb-3 mx-auto">
+    <h5 class="fw-bold text-primary mb-1">Akses Khusus Petugas</h5>
+    <p class="small text-muted mb-3">Masukkan sandi untuk membuka Panel Input CCTV LaViz Mansion.</p>
+    <input type="password" id="inputSandi" class="form-control text-center mb-2" placeholder="Masukkan sandi..." onkeydown="if(event.key==='Enter') cekSandi()">
+    <div id="pesanError" class="text-danger small mb-2" style="display:none;">Sandi salah, silakan coba lagi.</div>
+    <button onclick="cekSandi()" class="btn btn-primary w-100 fw-bold">Buka Panel</button>
+  </div>
+</div>
+
 <div class="container my-4">
   <div class="header-box text-center shadow">
     <div class="header-logo-large mx-auto mb-3">
@@ -31,7 +44,7 @@
     <p class="mb-0 small text-white-50">Sistem Pelaporan, Inspeksi Harian & Upload Video Cloud Storage</p>
   </div>
 
-  <!-- Panel Filter & Periode (Tahun, 12 Bulan, Minggu 1 & 2) -->
+  <!-- Panel Filter & Periode -->
   <div class="card card-custom p-3 mb-3">
     <div class="row g-3">
       <div class="col-md-2">
@@ -125,15 +138,24 @@
   </div>
 
   <!-- Header Ringkasan & Action Buttons -->
-  <div class="d-flex justify-content-between align-items-center mb-3">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <span class="fw-bold text-secondary">
       Menampilkan <span id="totalRecords" class="badge bg-primary">0</span> Titik Kamera
-      <span id="loadingStatus" class="ms-2 spinner-border spinner-border-sm text-primary" role="status"></span>
+      <span id="loadingStatus" class="ms-2 spinner-border spinner-border-sm text-primary" role="status" style="display: none;"></span>
     </span>
-    <div>
-      <button class="btn btn-success btn-sm me-1" onclick="exportTableToExcel()"><i class="bi bi-file-earmark-excel-fill me-1"></i>Download Excel (.xlsx)</button>
-      <button class="btn btn-outline-success btn-sm me-1" onclick="exportTableToCSV()"><i class="bi bi-file-earmark-text me-1"></i>Download CSV</button>
-      <button class="btn btn-outline-secondary btn-sm" onclick="window.print()"><i class="bi bi-printer me-1"></i>Cetak / PDF</button>
+    <div class="d-flex flex-wrap gap-1">
+      <button class="btn btn-primary btn-sm fw-bold" onclick="openEmailModal()">
+        <i class="bi bi-envelope-paper-fill me-1"></i>Kirim Laporan Email
+      </button>
+      <button class="btn btn-success btn-sm" onclick="exportTableToExcel()">
+        <i class="bi bi-file-earmark-excel-fill me-1"></i>Download Excel (.xlsx)
+      </button>
+      <button class="btn btn-outline-success btn-sm" onclick="exportTableToCSV()">
+        <i class="bi bi-file-earmark-text me-1"></i>Download CSV
+      </button>
+      <button class="btn btn-outline-secondary btn-sm" onclick="window.print()">
+        <i class="bi bi-printer me-1"></i>Cetak / PDF
+      </button>
     </div>
   </div>
 
@@ -156,8 +178,7 @@
         <tbody id="tableBody">
           <tr>
             <td colspan="8" class="text-center py-4 text-muted">
-              <div class="spinner-border text-primary mb-2" role="status"></div>
-              <div>Memuat data live langsung dari Google Sheets...</div>
+              Masukkan sandi untuk memuat data CCTV.
             </td>
           </tr>
         </tbody>
@@ -181,8 +202,114 @@
   </div>
 </div>
 
+<!-- Modal Pop-Up Kirim Laporan Email (Dropdown) -->
+<div class="modal fade" id="emailReportModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title fw-bold"><i class="bi bi-envelope-check-fill me-2"></i>Kirim Laporan CCTV via Email</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label fw-bold small text-secondary">Alamat Email Tujuan <span class="text-danger">*</span></label>
+          <input type="text" id="emailRecipient" class="form-control" placeholder="contoh: pimpinan@laviz.com, teknisi@laviz.com" />
+          <small class="text-muted" style="font-size: 11px;">Pisahkan dengan tanda koma (,) jika mengirim ke lebih dari satu email.</small>
+        </div>
+
+        <div class="row g-2 mb-3">
+          <div class="col-4">
+            <label class="form-label fw-bold small text-secondary">Tahun Laporan</label>
+            <select id="emailTahun" class="form-select">
+              <option value="2026" selected>2026</option>
+              <option value="2027">2027</option>
+              <option value="2028">2028</option>
+            </select>
+          </div>
+          <div class="col-8">
+            <label class="form-label fw-bold small text-secondary">Pilih Cakupan Periode</label>
+            <select id="emailCakupan" class="form-select" onchange="toggleBulanKedua()">
+              <option value="1_periode">1 Periode (Bulan & Minggu Aktif Saat Ini)</option>
+              <option value="1_bulan">1 Bulan Penuh (Minggu 1 & Minggu 2)</option>
+              <option value="2_bulan" selected>2 Bulan (4 Periode: Minggu 1 & 2 Tiap Bulan)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row g-2 mb-3" id="rowBulanDropdown">
+          <div class="col-6">
+            <label class="form-label fw-bold small text-secondary" id="labelBulan1">Bulan Pertama</label>
+            <select id="emailBulan1" class="form-select">
+              <option value="Januari">Januari</option>
+              <option value="Februari">Februari</option>
+              <option value="Maret">Maret</option>
+              <option value="April">April</option>
+              <option value="Mei">Mei</option>
+              <option value="Juni">Juni</option>
+              <option value="Juli">Juli</option>
+              <option value="Agustus">Agustus</option>
+              <option value="September">September</option>
+              <option value="Oktober" selected>Oktober</option>
+              <option value="November">November</option>
+              <option value="Desember">Desember</option>
+            </select>
+          </div>
+          <div class="col-6" id="colBulan2">
+            <label class="form-label fw-bold small text-secondary">Bulan Kedua</label>
+            <select id="emailBulan2" class="form-select">
+              <option value="Januari">Januari</option>
+              <option value="Februari">Februari</option>
+              <option value="Maret">Maret</option>
+              <option value="April">April</option>
+              <option value="Mei">Mei</option>
+              <option value="Juni">Juni</option>
+              <option value="Juli">Juli</option>
+              <option value="Agustus">Agustus</option>
+              <option value="September">September</option>
+              <option value="Oktober">Oktober</option>
+              <option value="November" selected>November</option>
+              <option value="Desember">Desember</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-bold small text-secondary">Format Lampiran File Excel (.xlsx)</label>
+          <select id="emailFormatExcel" class="form-select">
+            <option value="single_multitab" selected>1 File Excel (.xlsx) - Berisi Banyak Tab Periode (Rapi)</option>
+            <option value="multiple_files">File Excel Terpisah per Periode (Multiple Attachments)</option>
+          </select>
+        </div>
+
+        <div id="emailProgressBox" class="alert alert-info py-2 small mb-0" style="display: none;">
+          <span class="spinner-border spinner-border-sm me-2"></span>
+          <span id="emailProgressText">Menarik data periode & menyusun file Excel...</span>
+        </div>
+      </div>
+      <div class="modal-footer bg-light">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+        <button type="button" id="btnSubmitEmail" class="btn btn-primary btn-sm fw-bold px-3" onclick="processAndSendEmailReport()">
+          <i class="bi bi-send-fill me-1"></i>Kirim Sekarang
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
+const SANDI_PETUGAS = "CCTV789"; // Ganti sesuai keinginan Boss
+
+function cekSandi() {
+  const val = document.getElementById("inputSandi").value;
+  if (val === SANDI_PETUGAS) {
+    document.getElementById("lockScreen").style.display = "none";
+    loadSheetData(); // Data baru dimuat setelah sandi benar
+  } else {
+    document.getElementById("pesanError").style.display = "block";
+  }
+}
+
 const CLOUDINARY_CLOUD_NAME = "qpgm2usi";
 const CLOUDINARY_UPLOAD_PRESET = "riyojafar";
 const GOOGLE_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyNOL-gEwlXR7yfwIXNbd-ooI4469U1wJEA5fnwb6VQnmCMnt6GH81unnirWtaWGCWV7g/exec";
@@ -487,6 +614,236 @@ function sendToGoogleSheets(payload) {
   }).catch(err => console.error("Error sync to Sheets:", err));
 }
 
+// ==========================================
+// FITUR POP-UP DROPDOWN KIRIM LAPORAN EMAIL
+// ==========================================
+function openEmailModal() {
+  document.getElementById("emailTahun").value = document.getElementById("filterTahun").value;
+  document.getElementById("emailProgressBox").style.display = "none";
+  document.getElementById("btnSubmitEmail").disabled = false;
+  toggleBulanKedua();
+  new bootstrap.Modal(document.getElementById("emailReportModal")).show();
+}
+
+function toggleBulanKedua() {
+  const cakupan = document.getElementById("emailCakupan").value;
+  const rowBulan = document.getElementById("rowBulanDropdown");
+  const colBulan2 = document.getElementById("colBulan2");
+  const labelBulan1 = document.getElementById("labelBulan1");
+
+  if (cakupan === "1_periode") {
+    rowBulan.style.display = "none";
+  } else if (cakupan === "1_bulan") {
+    rowBulan.style.display = "flex";
+    colBulan2.style.display = "none";
+    labelBulan1.innerText = "Pilih Bulan";
+  } else {
+    rowBulan.style.display = "flex";
+    colBulan2.style.display = "block";
+    labelBulan1.innerText = "Bulan Pertama";
+  }
+}
+
+async function processAndSendEmailReport() {
+  const emailTo = document.getElementById("emailRecipient").value.trim();
+  if (!emailTo || !emailTo.includes("@")) {
+    alert("Masukkan alamat email tujuan yang valid terlebih dahulu, Boss!");
+    return;
+  }
+
+  const tahun = document.getElementById("emailTahun").value;
+  const cakupan = document.getElementById("emailCakupan").value;
+  const formatExcel = document.getElementById("emailFormatExcel").value;
+  const petugas = document.getElementById("inspectorName").value;
+
+  let periodsToFetch = [];
+  if (cakupan === "1_periode") {
+    periodsToFetch.push({
+      bulan: document.getElementById("filterBulan").value,
+      minggu: document.getElementById("filterMinggu").value
+    });
+  } else if (cakupan === "1_bulan") {
+    const b1 = document.getElementById("emailBulan1").value;
+    periodsToFetch.push({ bulan: b1, minggu: "Minggu 1" }, { bulan: b1, minggu: "Minggu 2" });
+  } else {
+    const b1 = document.getElementById("emailBulan1").value;
+    const b2 = document.getElementById("emailBulan2").value;
+    periodsToFetch.push(
+      { bulan: b1, minggu: "Minggu 1" }, { bulan: b1, minggu: "Minggu 2" },
+      { bulan: b2, minggu: "Minggu 1" }, { bulan: b2, minggu: "Minggu 2" }
+    );
+  }
+
+  const progressBox = document.getElementById("emailProgressBox");
+  const progressText = document.getElementById("emailProgressText");
+  const btnSubmit = document.getElementById("btnSubmitEmail");
+
+  progressBox.style.display = "block";
+  progressBox.className = "alert alert-info py-2 small mb-0";
+  btnSubmit.disabled = true;
+
+  try {
+    let fetchedReports = [];
+    for (let i = 0; i < periodsToFetch.length; i++) {
+      const p = periodsToFetch[i];
+      progressText.innerText = `Mengambil data ${p.bulan} - ${p.minggu} (${i + 1}/${periodsToFetch.length})...`;
+      const resp = await fetch(`${GOOGLE_APPS_SCRIPT_URL}?tahun=${encodeURIComponent(tahun)}&bulan=${encodeURIComponent(p.bulan)}&minggu=${encodeURIComponent(p.minggu)}`);
+      const json = await resp.json();
+      if (json.status === "success" && json.data) {
+        fetchedReports.push({
+          bulan: p.bulan,
+          minggu: p.minggu,
+          label: `${p.bulan} - ${p.minggu}`,
+          sheetName: `${p.bulan.substring(0, 3)}_${p.minggu.replace(/\s+/g, '')}`,
+          rows: json.data
+        });
+      }
+    }
+
+    progressText.innerText = "Merakit file Excel (.xlsx) & menyusun email...";
+    let filesPayload = [];
+    const colWidths = [{ wch: 6 }, { wch: 16 }, { wch: 24 }, { wch: 35 }, { wch: 14 }, { wch: 8 }, { wch: 16 }, { wch: 60 }, { wch: 18 }];
+
+    if (formatExcel === "single_multitab") {
+      const wb = XLSX.utils.book_new();
+      const summaryRows = fetchedReports.map(rep => {
+        const total = rep.rows.length;
+        const normal = rep.rows.filter(r => (r.keterangan || "").toUpperCase() === "NORMAL").length;
+        return {
+          "PERIODE LAPORAN": `${rep.label} ${tahun}`,
+          "TOTAL KAMERA": total,
+          "KONDISI NORMAL": normal,
+          "TROUBLE / KENDALA": total - normal,
+          "VIDEO TER-UPLOAD": rep.rows.filter(r => r.video && r.video.includes("http")).length
+        };
+      });
+      const wsSum = XLSX.utils.json_to_sheet(summaryRows);
+      wsSum['!cols'] = [{ wch: 28 }, { wch: 16 }, { wch: 18 }, { wch: 20 }, { wch: 18 }];
+      XLSX.utils.book_append_sheet(wb, wsSum, "RINGKASAN");
+
+      fetchedReports.forEach(rep => {
+        const ws = XLSX.utils.json_to_sheet(rep.rows.map(r => ({
+          "NO": r.no, "AREA": r.area, "NAMA KAMERA": r.kamera, "DETAIL LOKASI": r.lokasi,
+          "JADWAL": r.hari, "SHIFT": r.shift, "KONDISI": r.keterangan || "Normal",
+          "LINK VIDEO CLOUDINARY": extractUrl(r.video) || "-", "PELAPOR": petugas
+        })));
+        ws['!cols'] = colWidths;
+        XLSX.utils.book_append_sheet(wb, ws, rep.sheetName);
+      });
+
+      const periodTitle = fetchedReports.length > 1
+        ? `${fetchedReports[0].bulan}_sd_${fetchedReports[fetchedReports.length - 1].bulan}_${tahun}`
+        : `${fetchedReports[0].bulan}_${fetchedReports[0].minggu.replace(/\s+/g, '')}_${tahun}`;
+
+      filesPayload.push({
+        fileName: `Laporan_CCTV_LaViz_${periodTitle}.xlsx`,
+        base64: XLSX.write(wb, { bookType: "xlsx", type: "base64" })
+      });
+    } else {
+      fetchedReports.forEach(rep => {
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.json_to_sheet(rep.rows.map(r => ({
+          "NO": r.no, "AREA": r.area, "NAMA KAMERA": r.kamera, "DETAIL LOKASI": r.lokasi,
+          "JADWAL": r.hari, "SHIFT": r.shift, "KONDISI": r.keterangan || "Normal",
+          "LINK VIDEO CLOUDINARY": extractUrl(r.video) || "-", "PELAPOR": petugas
+        })));
+        ws['!cols'] = colWidths;
+        XLSX.utils.book_append_sheet(wb, ws, rep.sheetName);
+
+        filesPayload.push({
+          fileName: `Laporan_CCTV_LaViz_${tahun}_${rep.bulan}_${rep.minggu.replace(/\s+/g, '_')}.xlsx`,
+          base64: XLSX.write(wb, { bookType: "xlsx", type: "base64" })
+        });
+      });
+    }
+
+    let tableRowsHtml = "", troubleListHtml = "";
+    fetchedReports.forEach(rep => {
+      const total = rep.rows.length;
+      const normal = rep.rows.filter(r => (r.keterangan || "").toUpperCase() === "NORMAL").length;
+      const troubleItems = rep.rows.filter(r => (r.keterangan || "").toUpperCase() !== "NORMAL");
+      const videoCount = rep.rows.filter(r => r.video && r.video.includes("http")).length;
+
+      tableRowsHtml += `
+        <tr>
+          <td style="padding:8px;border:1px solid #dee2e6;font-weight:bold;">${rep.label} ${tahun}</td>
+          <td style="padding:8px;border:1px solid #dee2e6;text-align:center;">${total}</td>
+          <td style="padding:8px;border:1px solid #dee2e6;text-align:center;color:#198754;font-weight:bold;">${normal}</td>
+          <td style="padding:8px;border:1px solid #dee2e6;text-align:center;color:#dc3545;font-weight:bold;">${troubleItems.length}</td>
+          <td style="padding:8px;border:1px solid #dee2e6;text-align:center;color:#0d6efd;font-weight:bold;">${videoCount}</td>
+        </tr>`;
+
+      if (troubleItems.length > 0) {
+        troubleListHtml += `<p style="margin:12px 0 4px 0;font-weight:bold;color:#dc3545;">Catatan Kendala (${rep.label}):</p><ul style="margin:0 0 8px 18px;padding:0;">`;
+        troubleItems.forEach(t => {
+          const vLink = extractUrl(t.video);
+          troubleListHtml += `<li style="margin-bottom:3px;"><strong>No. ${t.no} (${t.area} - ${t.kamera})</strong>: ${t.lokasi} &rarr; <span style="background:#fff3cd;padding:1px 5px;border-radius:3px;">${t.keterangan}</span>${vLink ? ` — <a href="${vLink}" target="_blank">Lihat Video</a>` : ""}</li>`;
+        });
+        troubleListHtml += `</ul>`;
+      }
+    });
+
+    const subjectPeriod = fetchedReports.length > 1
+      ? `${fetchedReports[0].label} s/d ${fetchedReports[fetchedReports.length - 1].label} ${tahun}`
+      : `${fetchedReports[0].label} ${tahun}`;
+
+    const htmlBody = `
+      <div style="font-family:Arial,sans-serif;color:#212529;max-width:680px;margin:0 auto;border:1px solid #e0e0e0;border-radius:8px;overflow:hidden;">
+        <div style="background:#0d6efd;color:#fff;padding:18px 20px;">
+          <h2 style="margin:0;font-size:18px;">LAPORAN MONITORING & REKAMAN CCTV LAVIZ MANSION</h2>
+          <p style="margin:4px 0 0 0;font-size:13px;opacity:0.9;">Periode: ${subjectPeriod}</p>
+        </div>
+        <div style="padding:20px;">
+          <p style="margin-top:0;">Berikut disampaikan rekapitulasi hasil pengecekan kamera CCTV gedung LaViz Mansion:</p>
+          <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px;">
+            <tr><td style="padding:4px 0;width:150px;"><strong>Petugas Pelapor</strong></td><td>: ${petugas}</td></tr>
+            <tr><td style="padding:4px 0;"><strong>Waktu Pengiriman</strong></td><td>: ${new Date().toLocaleString("id-ID")} WIB</td></tr>
+            <tr><td style="padding:4px 0;"><strong>Lampiran File</strong></td><td>: ${filesPayload.length} File Excel (.xlsx) terlampir</td></tr>
+          </table>
+          <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px;">
+            <thead>
+              <tr style="background:#f1f3f5;">
+                <th style="padding:8px;border:1px solid #dee2e6;text-align:left;">Periode</th>
+                <th style="padding:8px;border:1px solid #dee2e6;text-align:center;">Total</th>
+                <th style="padding:8px;border:1px solid #dee2e6;text-align:center;">Normal</th>
+                <th style="padding:8px;border:1px solid #dee2e6;text-align:center;">Trouble</th>
+                <th style="padding:8px;border:1px solid #dee2e6;text-align:center;">Video</th>
+              </tr>
+            </thead>
+            <tbody>${tableRowsHtml}</tbody>
+          </table>
+          ${troubleListHtml || '<p style="color:#198754;font-weight:bold;">Seluruh titik kamera dalam kondisi Normal pada periode laporan ini.</p>'}
+          <div style="margin-top:20px;padding-top:15px;border-top:1px solid #dee2e6;font-size:12px;color:#6c757d;">
+            Detail lengkap 205 titik kamera beserta link rekaman tersedia pada lampiran Excel (<code>.xlsx</code>).<br/>
+            Portal Monitoring: <a href="https://cctvlavizmansion.github.io/laporan-cctv/" target="_blank">https://cctvlavizmansion.github.io/laporan-cctv/</a>
+          </div>
+        </div>
+      </div>`;
+
+    progressText.innerText = "Mengirim email via Gmail...";
+    await fetch(GOOGLE_APPS_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "send_email_report",
+        emailTo: emailTo,
+        subject: `[Laporan CCTV LaViz Mansion] Rekap Monitoring ${subjectPeriod}`,
+        htmlBody: htmlBody,
+        files: filesPayload
+      })
+    });
+
+    progressBox.className = "alert alert-success py-2 small mb-0";
+    progressText.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i>Laporan berhasil dikirim ke <strong>${emailTo}</strong>!`;
+    btnSubmit.disabled = false;
+  } catch (err) {
+    progressBox.className = "alert alert-danger py-2 small mb-0";
+    progressText.innerText = "Gagal mengirim email. Pastikan izin Gmail di Apps Script sudah aktif.";
+    btnSubmit.disabled = false;
+  }
+}
+
 function exportTableToExcel() {
   if (masterData.length === 0) return alert("Tidak ada data untuk diunduh!");
   const periode = getPeriodeData();
@@ -551,9 +908,8 @@ function filterData() {
   renderTable(filtered);
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  loadSheetData();
-});
+// loadSheetData() sengaja tidak dijalankan otomatis saat halaman dibuka
+// agar data aman sebelum sandi dimasukkan.
 </script>
 </body>
 </html>
